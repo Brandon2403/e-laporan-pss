@@ -84,8 +84,9 @@
           height: 110px !important;
         }
 
+        /* sign-off block is print-only */
         .signature-area {
-          content-visibility: none !important;
+          display: none !important;
         }
       }
 
@@ -347,12 +348,13 @@
       .signature-area {
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
-        margin-top: 4px;
+        margin-top: 2px;
       }
       .sign-box {
         border: 1px solid #e5e7eb;
         border-radius: 6px;
         padding: 4px 7px;
+        break-inside: avoid;
       }
       .sign-space {
         border-bottom: 1px solid #9ca3af;
@@ -370,22 +372,59 @@
 
       /* ===== PRINT: A4 dimensions ===== */
       @media print {
+        html,
         body {
           background: white;
           padding: 0;
           margin: 0;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
         .screen-toolbar {
           display: none !important;
         }
+        /* one fixed A4 sheet, footer pinned to the bottom */
         .a4-page {
           width: 210mm;
-          min-height: 297mm;
-          max-height: 297mm;
+          height: 297mm;
           margin: 0;
-          padding: 8mm 9mm 6mm 9mm;
-          page-break-after: auto;
+          padding: 7mm 9mm 5mm 9mm;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
           overflow: hidden;
+          page-break-after: avoid;
+          break-after: avoid;
+        }
+        .main-area {
+          flex: 1;
+          gap: 3px !important;
+        }
+        /* compact the coloured section banners */
+        .info-box {
+          padding: 3px 6px !important;
+        }
+        .info-box .ml-3 {
+          margin-left: 4px !important;
+        }
+        .info-box .mt-2 {
+          margin-top: 1px !important;
+        }
+        /* trim tall blocks so everything fits on one page */
+        .chart-wrap {
+          height: 58px !important;
+        }
+        .img-box {
+          height: 62px !important;
+        }
+        .reflection-ta {
+          height: 32px !important;
+        }
+        .task-row {
+          padding: 1px 3px !important;
+        }
+        .footer-row {
+          margin-top: auto !important;
         }
         @page {
           size: A4 portrait;
@@ -401,10 +440,9 @@
           height: 60px !important;
         }
         .signature-area {
-          content-visibility: grid !important;
+          display: grid !important;
         }
         .download-btn {
-          content-visibility: hidden !important;
           display: none !important;
         }
         textarea::placeholder {
@@ -1105,6 +1143,7 @@
            MAIN CONTENT AREA — 4 zones stacked compactly
       ══════════════════════════════════════════════════════ -->
       <div
+        class="main-area"
         style="
           flex: 1;
           display: flex;
@@ -1114,7 +1153,7 @@
         "
       >
         <!-- INFO BOX (FULL WIDTH) -->
-        <div class="bg-blue-50 border-l-4 border-blue-500 p-2 w-full">
+        <div class="info-box bg-blue-50 border-l-4 border-blue-500 p-2 w-full">
           <div class="flex">
             <div class="ml-3">
               <h3 class="sec-title font-medium text-blue-800">
@@ -1285,7 +1324,7 @@
         <!-- ─────────────────────────────────────────── -->
 
         <!-- INFO BOX (FULL WIDTH) -->
-        <div class="bg-purple-50 border-l-4 border-purple-500 p-2 w-full">
+        <div class="info-box bg-purple-50 border-l-4 border-purple-500 p-2 w-full">
           <div class="flex">
             <div class="ml-3">
               <h3 class="sec-title font-medium text-purple-800">
@@ -1496,7 +1535,7 @@
         <!-- ─────────────────────────────────────────── -->
 
         <!-- INFO BOX (FULL WIDTH) -->
-        <div class="bg-green-50 border-l-4 border-green-500 p-2 w-full">
+        <div class="info-box bg-green-50 border-l-4 border-green-500 p-2 w-full">
           <div class="flex">
             <div class="ml-3">
               <h3 class="sec-title font-medium text-green-800">
@@ -1582,7 +1621,7 @@
         <!-- ─────────────────────────────────────────── -->
 
         <!-- INFO BOX (FULL WIDTH) -->
-        <div class="bg-red-50 border-l-4 border-red-500 p-2 w-full">
+        <div class="info-box bg-red-50 border-l-4 border-red-500 p-2 w-full">
           <div class="flex">
             <div class="ml-3">
               <h3 class="sec-title font-medium text-red-800">
@@ -1836,8 +1875,33 @@
           </div>
         </div>
 
+        <!-- ─────────────────────────────────────────── -->
+        <!-- DOWNLOAD BUTTON (screen only) -->
+        <!-- ─────────────────────────────────────────── -->
+        <div class="download-btn" style="display: grid">
+          <button
+            onclick="submitForm()"
+            style="
+              background: #16a34a;
+              color: white;
+              border: none;
+              padding: 5px 14px;
+              border-radius: 6px;
+              font-size: medium;
+              font-weight: 600;
+              cursor: pointer;
+              font-family: Inter, sans-serif;
+            "
+          >
+            Muat Turun Laporan
+          </button>
+        </div>
+      </div>
+      <!-- end of main content area -->
+
       <!-- ── FOOTER ── -->
       <div
+        class="footer-row"
         style="
           border-top: 1px solid #f3f4f6;
           padding-top: 3px;
