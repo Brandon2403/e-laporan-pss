@@ -85,7 +85,7 @@
         }
 
         .signature-area {
-          content-visibility: hidden !important;
+          content-visibility: none !important;
         }
       }
 
@@ -343,6 +343,31 @@
         display: inline-block;
       }
 
+      /* ===== SIGN-OFF BLOCK (print only) ===== */
+      .signature-area {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .sign-box {
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 4px 7px;
+      }
+      .sign-space {
+        border-bottom: 1px solid #9ca3af;
+        height: 28px;
+        margin: 2px 0 3px;
+      }
+      .sign-field {
+        font-size: 6.5pt;
+        color: #374151;
+        line-height: 1.6;
+      }
+      .sign-field b {
+        font-weight: 600;
+      }
+
       /* ===== PRINT: A4 dimensions ===== */
       @media print {
         body {
@@ -376,7 +401,7 @@
           height: 60px !important;
         }
         .signature-area {
-          content-visibility: visible !important;
+          content-visibility: grid !important;
         }
         .download-btn {
           content-visibility: hidden !important;
@@ -788,31 +813,43 @@
       }
 
       function removeImage(inputId, previewId) {
-        document.getElementById(inputId).value = "";
-        document.getElementById(previewId).innerHTML =
-          `<span style="font-size:6pt;color:#9ca3af;">Gambar ${inputId.slice(-1)}</span>`;
+          document.getElementById(inputId).value = "";
+          document.getElementById(previewId).innerHTML =
+            `<span style="font-size:6pt;color:#9ca3af;">Gambar ${inputId.slice(-1)}</span>`;
+        }
+  
+        function fillSignature() {
+        const nama = document.getElementById("nama")?.value?.trim();
+        const tarikh = document.getElementById("tarikh")?.value?.trim();
+      
+        document.getElementById("sig-nama").textContent =
+          nama || "____________________";
+      
+        if (tarikh) {
+          const [y, m, d] = tarikh.split("-");
+          document.getElementById("sig-tarikh").textContent = `${d}/${m}/${y}`;
+        } else {
+          document.getElementById("sig-tarikh").textContent = "__________";
+        }
       }
 
       // Submit to download (offline)
       async function submitForm() {
         const nama = document.getElementById("nama")?.value?.trim();
         const tarikh = document.getElementById("tarikh")?.value?.trim();
-
-        // if (!nama || !tarikh) {
-        //   alert("Sila lengkapkan nama dan tarikh sebelum menghantar.");
-        //   return;
-        // }
-
-        const [year, month, day] = tarikh.split("-");
-        const tarikhFormatted = `${day}_${month}_${year}`;
+      
+        fillSignature();
+      
         const originalTitle = document.title;
-
-        // This sets the default filename in the Save Print Output As dialog
-        document.title = `${nama}_${tarikhFormatted}`;
-
+        if (tarikh) {
+          const [year, month, day] = tarikh.split("-");
+          document.title = `${nama || "Laporan"}_${day}_${month}_${year}`;
+        } else {
+          document.title = nama || "Laporan_PSS";
+        }
+      
         window.print();
-
-        // Restore original title after print dialog closes
+      
         setTimeout(() => {
           document.title = originalTitle;
         }, 1000);
@@ -880,6 +917,9 @@
             `conic-gradient(#2563EB ${pct}%, #E2E8F0 ${pct}%)`;
         }
         cbs.forEach((cb) => cb.addEventListener("change", updateProgress));
+
+        window.addEventListener("beforeprint", fillSignature);
+        
       });
     </script>
   </head>
@@ -1464,9 +1504,7 @@
               </h3>
               <div class="mt-2 task-text text-green-700">
                 <p>
-                  Memantau 'Sudut Digital Station' yang mengandungi PC
-                  All-In-One dan iPad. Fokus kepada kefungsian peranti, akses
-                  kepada aplikasi Ookbee Buffet (PNM), dan sokongan AV.
+                  Memastikan kawasan Mini Cafe, rekreasi dan Mini Herbs Garden dalam keadaan kemas, bersih, selamat serta kondusif untuk kegunaan murid dan pelawat. 
                 </p>
               </div>
             </div>
@@ -1754,58 +1792,49 @@
         </div>
 
         <!-- ─────────────────────────────────────────── -->
-        <!-- REFLECTION & SIGNATURE -->
+        <!-- REFLECTION -->
         <!-- ─────────────────────────────────────────── -->
-        <div
-          style="
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 6px;
-            align-items: end;
-          "
-        >
-          <div class="card" style="padding: 4px 7px">
-            <div class="sec-title" style="margin-bottom: 2px">
-              Refleksi &amp; Catatan Tambahan
-            </div>
-            <textarea
-              class="reflection-ta"
-              placeholder="Isu berbangkit, kerosakan spesifik, atau cadangan penambahbaikan..."
-            ></textarea>
+        <div class="card" style="padding: 4px 7px">
+          <div class="sec-title" style="margin-bottom: 2px">
+            Refleksi &amp; Catatan Tambahan
           </div>
-
-          <div class="signature-area">
-            <div style="text-align: right; padding-bottom: 2px">
-              <div class="label-text" style="margin-bottom: 6px">
-                Tandatangan Pengawas:
-              </div>
-              <div class="sig-line" style="width: 100px"></div>
-              <div class="label-text" style="margin-top: 2px">
-                Tarikh: ___________
-              </div>
-            </div>
+          <textarea
+            class="reflection-ta"
+            placeholder="Isu berbangkit, kerosakan spesifik, atau cadangan penambahbaikan..."
+          ></textarea>
+        </div>
+        
+        <!-- ─────────────────────────────────────────── -->
+        <!-- SIGN-OFF (print only) -->
+        <!-- ─────────────────────────────────────────── -->
+        <div class="signature-area">
+          <!-- Disediakan oleh -->
+          <div class="sign-box">
+            <div class="label-text">Disediakan oleh:</div>
+            <div class="sign-space"></div>
+            <div class="sign-field"><b>Nama:</b> <span id="sig-nama">____________________</span></div>
+            <div class="sign-field">(Pengawas PSS)</div>
+            <div class="sign-field"><b>Tarikh:</b> <span id="sig-tarikh">__________</span></div>
+          </div>
+        
+          <!-- Disemak oleh -->
+          <div class="sign-box">
+            <div class="label-text">Disemak oleh:</div>
+            <div class="sign-space"></div>
+            <div class="sign-field"><b>Nama:</b> ____________________</div>
+            <div class="sign-field"><b>Jawatan:</b> __________________</div>
+            <div class="sign-field"><b>Tarikh:</b> __________</div>
+          </div>
+        
+          <!-- Disahkan oleh -->
+          <div class="sign-box">
+            <div class="label-text">Disahkan oleh:</div>
+            <div class="sign-space"></div>
+            <div class="sign-field"><b>Nama:</b> ____________________</div>
+            <div class="sign-field"><b>Cop Rasmi:</b></div>
+            <div class="sign-field"><b>Tarikh:</b> __________</div>
           </div>
         </div>
-
-        <div class="download-btn" style="display: grid">
-          <button
-            onclick="submitForm()"
-            style="
-              background: #16a34a;
-              color: white;
-              border: none;
-              padding: 5px 14px;
-              border-radius: 6px;
-              font-size: medium;
-              font-weight: 600;
-              cursor: pointer;
-              font-family: Inter, sans-serif;
-            "
-          >
-            Muat Turun Laporan
-          </button>
-        </div>
-      </div>
 
       <!-- ── FOOTER ── -->
       <div
