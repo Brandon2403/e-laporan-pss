@@ -247,8 +247,23 @@
       /* ===== CHART ===== */
       .chart-wrap {
         position: relative;
-        width: 90%;
+        width: 100%;
         height: 80px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .chart-wrap canvas {
+        max-width: 100% !important;
+      }
+      /* let grid columns shrink instead of being pushed wide by content */
+      .card,
+      .grid-4 > div,
+      .tab-panel > div > * {
+        min-width: 0;
+      }
+      .grid-4 .form-input {
+        min-width: 0;
+        padding: 2px 3px;
       }
 
       /* ===== GRID HELPERS ===== */
@@ -413,6 +428,10 @@
         /* trim tall blocks so everything fits on one page */
         .chart-wrap {
           height: 58px !important;
+        }
+        .chart-wrap canvas {
+          width: 100% !important;
+          height: 100% !important;
         }
         .img-box {
           height: 62px !important;
@@ -957,6 +976,17 @@
         cbs.forEach((cb) => cb.addEventListener("change", updateProgress));
 
         window.addEventListener("beforeprint", fillSignature);
+
+        // Redraw the chart to fit its column when switching to/from print
+        const printMq = window.matchMedia("print");
+        const resizeChart = () => sirkulasiChart.resize();
+        if (printMq.addEventListener) {
+          printMq.addEventListener("change", resizeChart);
+        } else {
+          printMq.addListener(resizeChart);
+        }
+        window.addEventListener("beforeprint", resizeChart);
+        window.addEventListener("afterprint", resizeChart);
         
       });
     </script>
